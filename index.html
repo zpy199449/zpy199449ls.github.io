@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>历史知识对抗赛</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            team1: { light: '#dbeafe', main: '#3b82f6' },
+            team2: { light: '#fef3c7', main: '#f59e0b' },
+            team3: { light: '#d1fae5', main: '#10b981' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+  <!-- 顶部控制栏 -->
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <div class="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+      <i class="fa fa-clock-o"></i>
+      全局倒计时：<span id="global_timer" class="text-xl font-bold">03:00</span>
+    </div>
+    <div class="flex gap-2">
+      <button id="start_btn" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-bold">
+        <i class="fa fa-play"></i> 开始游戏
+      </button>
+      <button id="stop_btn" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg font-bold">
+        <i class="fa fa-pause"></i> 停止计时
+      </button>
+      <button id="reset_btn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-bold">
+        <i class="fa fa-refresh"></i> 重置游戏
+      </button>
+      <button id="award_btn" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-bold">
+        <i class="fa fa-trophy"></i> 颁奖台
+      </button>
+    </div>
+    <div class="bg-amber-500 text-white px-4 py-2 rounded-lg">
+      总题数：10 题
+    </div>
+  </div>
+  <!-- 三组独立答题面板 -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- 改革先锋 -->
+    <div class="bg-team1-light rounded-xl p-5 shadow-md">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-team1-main text-xl">改革先锋</h3>
+        <span id="score1" class="text-3xl font-bold">0</span>
+      </div>
+      <div class="text-sm mb-1">答对：<span id="right1">0</span> 题 | 答错：<span id="wrong1">0</span> 题</div>
+      <div class="text-sm mb-3">本题倒计时：<span id="timer1" class="font-bold text-red-600">18s</span></div>
+      <div id="status1" class="bg-white rounded p-2 text-center font-bold mb-3 text-green-600">等待开始</div>
+      <div class="bg-white rounded-lg p-4 mb-4">
+        <p id="q1_text" class="font-medium mb-3">题目加载中...</p>
+        <div id="opts1" class="space-y-2">
+          <label class="block"><input type="radio" name="q1" value="0" class="mr-2"> <span id="opt1_0">选项A</span></label>
+          <label class="block"><input type="radio" name="q1" value="1" class="mr-2"> <span id="opt1_1">选项B</span></label>
+          <label class="block"><input type="radio" name="q1" value="2" class="mr-2"> <span id="opt1_2">选项C</span></label>
+          <label class="block"><input type="radio" name="q1" value="3" class="mr-2"> <span id="opt1_3">选项D</span></label>
+        </div>
+      </div>
+      <button onclick="submit(1)" class="w-full bg-team1-main text-white py-3 rounded-lg font-bold">提交答案</button>
+    </div>
+    <!-- 开放探路 -->
+    <div class="bg-team2-light rounded-xl p-5 shadow-md">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-team2-main text-xl">开放探路</h3>
+        <span id="score2" class="text-3xl font-bold">0</span>
+      </div>
+      <div class="text-sm mb-1">答对：<span id="right2">0</span> 题 | 答错：<span id="wrong2">0</span> 题</div>
+      <div class="text-sm mb-3">本题倒计时：<span id="timer2" class="font-bold text-red-600">18s</span></div>
+      <div id="status2" class="bg-white rounded p-2 text-center font-bold mb-3 text-green-600">等待开始</div>
+      <div class="bg-white rounded-lg p-4 mb-4">
+        <p id="q2_text" class="font-medium mb-3">题目加载中...</p>
+        <div id="opts2" class="space-y-2">
+          <label class="block"><input type="radio" name="q2" value="0" class="mr-2"> <span id="opt2_0">选项A</span></label>
+          <label class="block"><input type="radio" name="q2" value="1" class="mr-2"> <span id="opt2_1">选项B</span></label>
+          <label class="block"><input type="radio" name="q2" value="2" class="mr-2"> <span id="opt2_2">选项C</span></label>
+          <label class="block"><input type="radio" name="q2" value="3" class="mr-2"> <span id="opt2_3">选项D</span></label>
+        </div>
+      </div>
+      <button onclick="submit(2)" class="w-full bg-team2-main text-white py-3 rounded-lg font-bold">提交答案</button>
+    </div>
+    <!-- 时代征程 -->
+    <div class="bg-team3-light rounded-xl p-5 shadow-md">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-team3-main text-xl">时代征程</h3>
+        <span id="score3" class="text-3xl font-bold">0</span>
+      </div>
+      <div class="text-sm mb-1">答对：<span id="right3">0</span> 题 | 答错：<span id="wrong3">0</span> 题</div>
+      <div class="text-sm mb-3">本题倒计时：<span id="timer3" class="font-bold text-red-600">18s</span></div>
+      <div id="status3" class="bg-white rounded p-2 text-center font-bold mb-3 text-green-600">等待开始</div>
+      <div class="bg-white rounded-lg p-4 mb-4">
+        <p id="q3_text" class="font-medium mb-3">题目加载中...</p>
+        <div id="opts3" class="space-y-2">
+          <label class="block"><input type="radio" name="q3" value="0" class="mr-2"> <span id="opt3_0">选项A</span></label>
+          <label class="block"><input type="radio" name="q3" value="1" class="mr-2"> <span id="opt3_1">选项B</span></label>
+          <label class="block"><input type="radio" name="q3" value="2" class="mr-2"> <span id="opt3_2">选项C</span></label>
+          <label class="block"><input type="radio" name="q3" value="3" class="mr-2"> <span id="opt3_3">选项D</span></label>
+        </div>
+      </div>
+      <button onclick="submit(3)" class="w-full bg-team3-main text-white py-3 rounded-lg font-bold">提交答案</button>
+    </div>
+  </div>
+  <script>
+    // ===================== 完整题目和选项（100%按文档）=====================
+    const questions = [
+      { q:"1.党在社会主义初级阶段的基本路线的提出是在（ ）", opt:["A.中共十一届三中全会上","B.中共十二大上","C.中共十三大上","D.中共十四大上"], ans:2 },
+      { q:"2.在学习历史的过程中,需要准确区分史实与结论。下列关于中共十三大的表述,属于结论的是（ ）", opt:["A.中共十三大召开于1987年","B.中共十三大系统阐述了社会主义初级阶段理论","C.社会主义初级阶段理论为坚持和发展中国特色社会主义提供了有力的理论支撑","D.中共十三大确立了党在社会主义初级阶段的基本路线"], ans:2 },
+      { q:"3.1980年第一批经济特区建立以来，深圳敲响土地拍卖“第一槌”，创办了第一家股份制企业；厦门建成了我国第一个民用国际机场。经济特区成为改革开放的“探路者”。材料主要说明经济特区（ ）", opt:["A．享受国家给予的优惠政策","B．推动国内进一步的经济改革","C．吸引了大批的外资和侨资","D．拉开了我国改革开放序幕"], ans:1 },
+      { q:"4.1987年,中共十三大正式提出“三步走”发展战略:第一步,解决人民的温饱问题;第二步,人民生活达到小康水平;第三步,人民生活比较富裕,基本实现现代化。“三步走”发展战略的提出体现了党中央坚持 ( )", opt:["A.实事求是原则","B.民主集中制原则","C.独立自主原则","D.“一国两制”构想"], ans:0 },
+      { q:"5.同1978年相比，1987年我国个体经济、私营经济等非公有制成分由几乎为零上升到5.6%…这一变化主要得益于（ ）", opt:["A.抗美援朝战争的胜利","B.“一五”计划顺利完成","C.“三步走”发展战略的提出","D.经济体制改革深化"], ans:3 },
+      { q:"6.1984年，我国把大连、天津、青岛、湛江等14个城市设为（ ）", opt:["A. 经济特区","B.沿海开放城市","C.沿海港口城市","D.经济开发区"], ans:2 },
+      { q:"7.1985年，我国把长江三角洲、珠江三角洲、闽南厦漳泉三角地区等设为（ ）", opt:["A. 建立自由贸易试验区","B.沿海开放城市","C.开发开放区","D.沿海经济开发区"], ans:3 },
+      { q:"8.1988年,我国设立海南省,建立海南经济特区。海南经济特区是全国唯一的省级经济特区,它的特殊性主要体现在（ ）", opt:["A.实行特殊的社会制度","B.拥有特殊的地理位置","C. 实行特殊的经济政策","D.实行特殊的外交政策"], ans:2 },
+      { q:"9.上海之前流传着“宁要浦西一张床，不要浦东一幢房”的说法。而如今东方明珠电视塔、陆家嘴金融贸易区、外高桥保税区以及浦东机场相继展露新姿。这一变化的出现得益于（ ）", opt:["A.中国加入世界贸易组织","B.社会主义市场经济体制建立","C.上海浦东开发区的建立","D.家庭联产承包责任制的实行"], ans:2 },
+      { q:"10.1992年邓小平南方谈话和1978年真理标准问题大讨论的相同点是（ ）", opt:["A.深化了改革开放","B.极大地解放了人们的思想","C.巩固了以邓小平为核心的领导","D.指出了实践是检验真理的唯一标准"], ans:0 }
+    ];
+    // 三组独立数据
+    let data = {
+      1:{idx:0, score:0, right:0, wrong:0, time:18, timer:null, isOver:false, total_time:0},
+      2:{idx:0, score:0, right:0, wrong:0, time:18, timer:null, isOver:false, total_time:0},
+      3:{idx:0, score:0, right:0, wrong:0, time:18, timer:null, isOver:false, total_time:0}
+    };
+    let gameStarted = false;
+    let globalTime = 180; // 3分钟
+    let globalTimer = null;
+    // ===================== 游戏音效 =====================
+    function playSound(type) {
+      try {
+        let url;
+        if(type === 'start') url = 'https://assets.mixkit.co/sfx/preview/mixkit-software-interface-start-2574.mp3';
+        else if(type === 'question') url = 'https://assets.mixkit.co/sfx/preview/mixkit-interface-hint-notification-911.mp3';
+        else if(type === 'right') url = 'https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3';
+        else if(type === 'wrong') url = 'https://assets.mixkit.co/sfx/preview/mixkit-software-interface-wrong-2493.mp3';
+        else if(type === 'award') url = 'https://assets.mixkit.co/sfx/preview/mixkit-trophy-win-notification-937.mp3';
+        const audio = new Audio(url);
+        audio.volume = 0.7;
+        audio.play().catch(e=>{});
+      } catch(e){}
+    }
+    // ===================== 加载题目 =====================
+    function loadTeamQuestion(team) {
+      const d = data[team];
+      if(d.idx >= questions.length){
+        d.isOver = true;
+        document.getElementById(`status${team}`).innerText = "✅ 全部答完";
+        document.getElementById(`q${team}_text`).innerText = "已完成所有题目";
+        document.getElementById(`opts${team}`).style.display = "none";
+        clearInterval(d.timer);
+        return;
+      }
+      const cur = questions[d.idx];
+      
+      document.getElementById(`q${team}_text`).innerText = cur.q;
+      document.getElementById(`opt${team}_0`).innerText = cur.opt[0];
+      document.getElementById(`opt${team}_1`).innerText = cur.opt[1];
+      document.getElementById(`opt${team}_2`).innerText = cur.opt[2];
+      document.getElementById(`opt${team}_3`).innerText = cur.opt[3];
+      document.getElementById(`status${team}`).innerText = "答题中";
+      document.getElementById(`status${team}`).className = "bg-white rounded p-2 text-center font-bold mb-3 text-blue-600";
+      document.querySelectorAll(`input[name=q${team}]`).forEach(i=>i.checked=false);
+      resetTimer(team);
+      // 加载新题，播放开始答题提示音
+      playSound('question');
+    }
+    // 每题18秒倒计时
+    function resetTimer(team){
+      const d = data[team];
+      clearInterval(d.timer);
+      d.time = 18;
+      document.getElementById(`timer${team}`).innerText = "18s";
+      if(!gameStarted) return;
+      d.timer = setInterval(()=>{
+        d.time--;
+        document.getElementById(`timer${team}`).innerText = d.time + "s";
+        if(d.time <= 0){
+          clearInterval(d.timer);
+          autoSubmit(team);
+        }
+      },1000);
+    }
+    // 超时自动判错
+    function autoSubmit(team){
+      const d = data[team];
+      d.score -=5; if(d.score<0)d.score=0; d.wrong++;
+      // 记录本题用时
+      d.total_time += 18;
+      playSound('wrong');
+      document.getElementById(`status${team}`).innerText = "⏰ 超时答错 -5分";
+      document.getElementById(`status${team}`).className = "bg-white rounded p-2 text-center font-bold mb-3 text-red-600";
+      refresh(team);
+      d.idx++;
+      setTimeout(()=>loadTeamQuestion(team),1000);
+    }
+    // 刷新分数
+    function refresh(team){
+      const d = data[team];
+      document.getElementById(`score${team}`).innerText = d.score;
+      document.getElementById(`right${team}`).innerText = d.right;
+      document.getElementById(`wrong${team}`).innerText = d.wrong;
+    }
+    // 提交答案
+    function submit(team) {
+      const d = data[team];
+      if(!gameStarted){ alert("请先点击【开始游戏】"); return; }
+      if(d.isOver) return;
+      const sel = document.querySelector(`input[name=q${team}]:checked`);
+      if(!sel){ alert("请选择答案"); return; }
+      clearInterval(d.timer);
+      // 记录本题用时
+      const used_time = 18 - d.time;
+      d.total_time += used_time;
+      
+      const user = parseInt(sel.value);
+      const correct = questions[d.idx].ans;
+      if(user === correct){
+        d.score +=10; d.right++;
+        playSound('right');
+        document.getElementById(`status${team}`).innerText = "✅ 正确 +10分";
+        document.getElementById(`status${team}`).className = "bg-white rounded p-2 text-center font-bold mb-3 text-green-600";
+      }else{
+        d.score -=5; if(d.score<0)d.score=0; d.wrong++;
+        playSound('wrong');
+        document.getElementById(`status${team}`).innerText = "❌ 错误 -5分";
+        document.getElementById(`status${team}`).className = "bg-white rounded p-2 text-center font-bold mb-3 text-red-600";
+      }
+      refresh(team);
+      d.idx++;
+      setTimeout(()=>loadTeamQuestion(team),1000);
+    }
+    // 开始游戏
+    document.getElementById('start_btn').onclick = ()=>{
+      if(gameStarted) return;
+      gameStarted = true;
+      playSound('start');
+      [1,2,3].forEach(t=>loadTeamQuestion(t));
+      globalTimer = setInterval(()=>{
+        globalTime--;
+        const m=String(Math.floor(globalTime/60)).padStart(2,'0');
+        const s=String(globalTime%60).padStart(2,'0');
+        document.getElementById('global_timer').innerText = `${m}:${s}`;
+        if(globalTime <=0){
+          clearInterval(globalTimer);
+          alert("⏰ 全局时间到！游戏结束");
+          [1,2,3].forEach(t=>clearInterval(data[t].timer));
+        }
+      },1000);
+    };
+    // 停止计时
+    document.getElementById('stop_btn').onclick = ()=>{
+      clearInterval(globalTimer);
+      [1,2,3].forEach(t=>clearInterval(data[t].timer));
+      alert("⏸️ 已停止所有计时，可正常查看颁奖台");
+    };
+    // 重置游戏
+    document.getElementById('reset_btn').onclick = ()=>{
+      if(!confirm("确定重置所有数据？")) return;
+      clearInterval(globalTimer);
+      gameStarted = false;
+      globalTime = 180;
+      document.getElementById('global_timer').innerText = "03:00";
+      data = {
+        1:{idx:0,score:0,right:0,wrong:0,time:18,timer:null,isOver:false, total_time:0},
+        2:{idx:0,score:0,right:0,wrong:0,time:18,timer:null,isOver:false, total_time:0},
+        3:{idx:0,score:0,right:0,wrong:0,time:18,timer:null,isOver:false, total_time:0}
+      };
+      [1,2,3].forEach(t=>{
+        clearInterval(data[t].timer);
+        document.getElementById(`score${t}`).innerText=0;
+        document.getElementById(`right${t}`).innerText=0;
+        document.getElementById(`wrong${t}`).innerText=0;
+        document.getElementById(`opts${t}`).style.display="block";
+        document.getElementById(`status${t}`).innerText="等待开始";
+        document.getElementById(`status${t}`).className="bg-white rounded p-2 text-center font-bold mb-3 text-green-600";
+        document.getElementById(`timer${t}`).innerText="18s";
+      });
+    };
+    // ===================== 修复：颁奖台（随时可用，停止计时也能打开）=====================
+    document.getElementById('award_btn').onclick = () => {
+      try {
+        playSound('award');
+        const used = 180 - globalTime;
+        const m = Math.floor(used / 60);
+        const s = used % 60;
+        
+        const list = [
+          { name: "改革先锋", score: data[1].score, right: data[1].right, wrong: data[1].wrong, total_time: data[1].total_time },
+          { name: "开放探路", score: data[2].score, right: data[2].right, wrong: data[2].wrong, total_time: data[2].total_time },
+          { name: "时代征程", score: data[3].score, right: data[3].right, wrong: data[3].wrong, total_time: data[3].total_time }
+        ].sort((a, b) => {
+          // 先按积分降序，积分相同按答题用时升序
+          if (b.score !== a.score) {
+            return b.score - a.score;
+          } else {
+            return a.total_time - b.total_time;
+          }
+        });
+        // 纯文本弹窗，避免HTML标签导致的显示异常
+        let txt = `🏆 颁奖台
+全局用时：${m}分${s}秒
+
+`;
+        list.forEach((item, i)=>{
+          const icon = i===0?'🥇':i===1?'🥈':'🥉';
+          txt += `${icon} ${item.name}：${item.score}分（答对${item.right}题/答错${item.wrong}题，答题总用时：${item.total_time}秒）\n`;
+        });
+        alert(txt);
+      } catch(e){
+        alert("出错了："+e.message)
+      }
+    };
+  </script>
+</body>
+</html>
